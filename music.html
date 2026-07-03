@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music — Armedia Productions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=Barlow:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Satoshi:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sand:#f5ede0;--sand-dim:#c8b898;
+  --amber:#d2903a;--amber-lt:#f0b860;--bark:#3a2510;--dusk:#0d0b08;
+  --glass:rgba(245,237,224,0.06);--glass-border:rgba(245,237,224,0.12);
+  --tr:0.38s cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--dusk);color:var(--sand);font-family:'Satoshi',system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(13,11,8,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;color:var(--sand);display:flex;flex-direction:column;line-height:1.1}
+.nav-logo span{font-size:0.55rem;letter-spacing:0.4em;color:var(--sand-dim);font-family:'Satoshi',sans-serif;margin-top:2px}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:0.7rem;letter-spacing:0.22em;text-transform:uppercase;color:rgba(245,237,224,0.6);transition:color var(--tr);position:relative}
+.nav-links a:hover,.nav-links a.active{color:var(--sand)}
+.nav-links a.active::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--amber)}
+.nav-back{padding:7px 20px;border:1px solid rgba(245,237,224,0.25);border-radius:30px;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(245,237,224,0.7);transition:all var(--tr)}
+.nav-back:hover{background:rgba(245,237,224,0.08);color:var(--sand)}
+
+/* PAGE HERO */
+.page-hero{position:relative;height:420px;display:flex;align-items:flex-end;padding:0 80px 60px;overflow:hidden}
+.hero-bg-vinyl{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%, #1a0e05 0%, #0a0806 60%, #050403 100%)}
+/* Animated vinyl record */
+.vinyl{position:absolute;right:10%;top:50%;transform:translateY(-50%);width:320px;height:320px;border-radius:50%;animation:spinVinyl 8s linear infinite;opacity:0.22}
+.vinyl circle{stroke:rgba(245,237,224,0.5)}
+@keyframes spinVinyl{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(10,8,6,0.98) 0%,rgba(10,8,6,0.6) 60%,rgba(10,8,6,0.2) 100%),linear-gradient(to top,rgba(10,8,6,0.98) 0%,transparent 50%)}
+.hero-content{position:relative;z-index:2}
+.eyebrow{font-size:0.62rem;letter-spacing:0.45em;text-transform:uppercase;color:var(--amber-lt);margin-bottom:14px}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,5vw,4.2rem);font-weight:300;line-height:1.08;color:var(--sand);margin-bottom:10px}
+.page-title em{font-style:italic;color:var(--amber-lt)}
+.page-sub{font-size:0.85rem;color:rgba(245,237,224,0.45);max-width:480px;line-height:1.75}
+
+/* ── STICKY PLAYER BAR ── */
+#player-bar{
+  position:sticky; top:72px; z-index:150;
+  background:rgba(10,8,6,0.97);
+  backdrop-filter:blur(28px);
+  border-bottom:1px solid rgba(210,144,58,0.2);
+  padding:0 48px;
+  display:flex; align-items:center; gap:24px;
+  height:80px;
+  transition:opacity var(--tr);
+}
+#player-bar.hidden{opacity:0;pointer-events:none}
+
+/* Album art thumb */
+#pb-thumb{
+  width:52px; height:52px; border-radius:4px;
+  background:#1a1410; flex-shrink:0;
+  overflow:hidden; position:relative;
+}
+#pb-thumb .vinyl-mini{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+}
+#pb-thumb svg{animation:spinVinyl 3s linear infinite}
+.pb-paused #pb-thumb svg{animation-play-state:paused}
+
+/* Track info */
+#pb-info{flex:0 0 180px}
+#pb-track-name{font-family:'Cormorant Garamond',serif;font-size:0.95rem;color:var(--sand);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pb-track-num{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,237,224,0.3);margin-top:2px}
+
+/* Controls */
+.pb-controls{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.pb-btn{background:none;border:none;cursor:pointer;color:rgba(245,237,224,0.55);font-size:1.2rem;line-height:1;padding:6px;transition:color var(--tr);display:flex;align-items:center}
+.pb-btn:hover{color:var(--sand)}
+#pb-play-btn{
+  width:42px; height:42px; border-radius:50%;
+  background:var(--amber); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--dusk); font-size:1.1rem;
+  transition:all var(--tr); flex-shrink:0;
+}
+#pb-play-btn:hover{background:var(--amber-lt);transform:scale(1.05)}
+
+/* Progress */
+.pb-progress-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+#pb-current,#pb-duration{font-size:0.65rem;letter-spacing:0.05em;color:rgba(245,237,224,0.35);flex-shrink:0;font-variant-numeric:tabular-nums;min-width:34px}
+#pb-duration{text-align:right}
+#pb-progress-bar{
+  flex:1; height:3px; background:rgba(245,237,224,0.1);
+  border-radius:3px; cursor:pointer; position:relative;
+}
+#pb-fill{height:100%;background:var(--amber);border-radius:3px;width:0%;transition:width 0.25s linear;position:relative}
+#pb-fill::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--amber-lt);opacity:0;transition:opacity 0.2s}
+#pb-progress-bar:hover #pb-fill::after{opacity:1}
+
+/* Volume */
+.pb-vol{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pb-vol-icon{font-size:0.9rem;color:rgba(245,237,224,0.35)}
+#pb-vol{-webkit-appearance:none;appearance:none;width:72px;height:3px;background:rgba(245,237,224,0.12);border-radius:3px;cursor:pointer;outline:none}
+#pb-vol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--sand-dim);cursor:pointer}
+
+/* ── TRACK LIST ── */
+.tracks-section{max-width:900px;margin:0 auto;padding:60px 48px 80px}
+.section-label{font-size:0.62rem;letter-spacing:0.45em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3vw,2.4rem);font-weight:300;line-height:1.15;color:var(--sand);margin-bottom:12px}
+.divider{width:48px;height:1px;background:var(--amber);margin:18px 0}
+.tracks-intro{font-size:0.85rem;color:rgba(245,237,224,0.45);line-height:1.8;margin-bottom:48px}
+
+.track-list{display:flex;flex-direction:column;gap:4px}
+
+.track-row{
+  display:grid;
+  grid-template-columns:44px 1fr auto auto;
+  align-items:center;
+  gap:16px;
+  padding:18px 20px;
+  border-radius:6px;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:background var(--tr),border-color var(--tr),transform var(--tr);
+  position:relative;
+  overflow:hidden;
+}
+.track-row::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(210,144,58,0.0) 0%,rgba(210,144,58,0.06) 100%);
+  opacity:0;transition:opacity var(--tr);
+}
+.track-row:hover,.track-row.active{background:rgba(245,237,224,0.04);border-color:var(--glass-border)}
+.track-row:hover::before,.track-row.active::before{opacity:1}
+.track-row.active{border-color:rgba(210,144,58,0.25)}
+.track-row:hover{transform:translateX(4px)}
+
+/* Track number / playing indicator */
+.track-num{
+  font-size:0.78rem;color:rgba(245,237,224,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;
+  width:32px;height:32px;
+}
+.track-row.active .track-num .num-static{display:none}
+.track-row.active .track-num .num-playing{display:flex;align-items:flex-end;gap:2px;height:16px}
+.num-playing{display:none}
+.num-playing span{width:3px;border-radius:2px;background:var(--amber-lt);animation:eq 1s ease-in-out infinite alternate}
+.num-playing span:nth-child(1){height:60%;animation-delay:0s}
+.num-playing span:nth-child(2){height:100%;animation-delay:0.2s}
+.num-playing span:nth-child(3){height:40%;animation-delay:0.4s}
+.pb-paused .num-playing span{animation-play-state:paused}
+@keyframes eq{from{transform:scaleY(0.5)}to{transform:scaleY(1)}}
+
+/* Track info */
+.track-info{}
+.track-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--sand);line-height:1.2;margin-bottom:3px}
+.track-row.active .track-name{color:var(--amber-lt)}
+.track-sub{font-size:0.65rem;letter-spacing:0.12em;color:rgba(245,237,224,0.3)}
+
+/* Duration */
+.track-dur{font-size:0.68rem;color:rgba(245,237,224,0.3);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Play icon */
+.track-play-icon{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(245,237,224,0.15);
+  font-size:0.75rem;color:rgba(245,237,224,0.4);
+  transition:all var(--tr);flex-shrink:0;
+}
+.track-row:hover .track-play-icon{border-color:rgba(210,144,58,0.5);color:var(--amber-lt);background:rgba(210,144,58,0.1)}
+.track-row.active .track-play-icon{border-color:var(--amber);color:var(--amber-lt);background:rgba(210,144,58,0.15)}
+
+/* ── WAVEFORM MINI (visual only, CSS-generated bars) ── */
+.waveform{
+  display:flex;align-items:center;gap:1.5px;
+  height:24px;margin-top:10px;padding:0 4px;
+  opacity:0;transition:opacity 0.3s;
+}
+.track-row.active .waveform{opacity:1}
+.waveform-bar{
+  flex:1;border-radius:2px;
+  background:rgba(210,144,58,0.35);
+  min-width:2px;max-width:4px;
+}
+
+/* ── NOW PLAYING EXPANDED PANEL ── */
+#now-playing-panel{
+  max-width:900px;margin:0 auto 0;
+  padding:0 48px;
+  overflow:hidden;
+  max-height:0;transition:max-height 0.5s ease,opacity 0.4s;
+  opacity:0;
+}
+#now-playing-panel.open{max-height:200px;opacity:1}
+.np-inner{
+  background:rgba(210,144,58,0.06);
+  border:1px solid rgba(210,144,58,0.18);
+  border-radius:8px;
+  padding:20px 28px;
+  display:flex;align-items:center;gap:24px;
+  margin-bottom:20px;
+}
+.np-disk{
+  width:56px;height:56px;border-radius:50%;
+  background:conic-gradient(#2a1a08 0deg,#3a2510 30deg,#1a0e05 60deg,#2a1a08 90deg,#3a2510 120deg,#1a0e05 150deg,#2a1a08 180deg,#3a2510 210deg,#1a0e05 240deg,#2a1a08 270deg,#3a2510 300deg,#1a0e05 330deg,#2a1a08 360deg);
+  flex-shrink:0;
+  animation:spinVinyl 4s linear infinite;
+  position:relative;
+}
+.np-disk::after{content:'';position:absolute;inset:18px;border-radius:50%;background:#0d0b08}
+.pb-paused .np-disk{animation-play-state:paused}
+.np-text{}
+.np-label{font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.np-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--sand)}
+.np-info{font-size:0.7rem;color:rgba(245,237,224,0.35);margin-top:2px}
+
+/* ── FOOTER ── */
+footer{padding:36px 80px;background:#050403;border-top:1px solid var(--glass-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--sand-dim)}
+.footer-copy{font-size:0.6rem;letter-spacing:0.1em;color:rgba(245,237,224,0.2)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.1s}.reveal-delay-2{transition-delay:0.18s}.reveal-delay-3{transition-delay:0.26s}
+
+@media(max-width:900px){
+  nav{padding:14px 20px}.nav-links{display:none}
+  .page-hero{padding:0 24px 48px;height:300px}
+  .tracks-section{padding:48px 20px 60px}
+  #player-bar{padding:0 20px;gap:14px}
+  #now-playing-panel{padding:0 20px}
+  .pb-vol{display:none}
+  footer{padding:28px 24px;flex-direction:column;text-align:center}
+}
+
+/* ── NAV (Armedia brand style) ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(6,7,8,0.95);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,0.10)}
+.nav-logo{display:flex;align-items:baseline;gap:2px;line-height:1;text-decoration:none}
+.nav-wordmark{font-family:'Barlow Condensed',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:0.04em;color:#fff;text-transform:uppercase}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:#00c4d4;display:inline-block;margin-left:2px;margin-bottom:1px;flex-shrink:0}
+.nav-links{display:flex;gap:0;list-style:none}
+.nav-links a{display:flex;align-items:center;height:64px;padding:0 18px;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(232,224,208,0.65);transition:color 0.22s;position:relative;text-decoration:none}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+.nav-links a.active::after{content:'';position:absolute;bottom:0;left:18px;right:18px;height:2px;background:#00c4d4}
+.nav-cta{padding:8px 22px;background:#00c4d4;color:#060708;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;transition:all 0.38s;text-decoration:none}
+.nav-cta:hover{background:#009baa;transform:translateY(-1px)}
+@media(max-width:768px){nav{padding:0 20px}.nav-links{display:none}}
+
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 44px;height:64px;background:rgba(6,7,8,0.97);backdrop-filter:blur(28px);border-bottom:1px solid rgba(255,255,255,0.08)}
+.nav-logo{display:flex;align-items:center;gap:3px;text-decoration:none;flex-shrink:0}
+.nav-wordmark{font-family:'Barlow Condensed',sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:0.05em;color:#fff;text-transform:uppercase}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#00c4d4;margin-left:1px;flex-shrink:0;box-shadow:0 0 8px rgba(0,196,212,0.6)}
+.nav-links{display:flex;gap:0;list-style:none;margin:0;padding:0}
+.nav-links a{display:flex;align-items:center;gap:6px;height:64px;padding:0 14px;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(232,224,208,0.5);transition:color 0.2s;position:relative;text-decoration:none;white-space:nowrap}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+.nav-links a.active::after{content:'';position:absolute;bottom:0;left:14px;right:14px;height:2px;background:#00c4d4;border-radius:1px}
+.nav-icon{width:14px;height:14px;flex-shrink:0;opacity:0.55;transition:opacity 0.2s}
+.nav-links a:hover .nav-icon,.nav-links a.active .nav-icon{opacity:1}
+.nav-cta{padding:7px 20px;background:#00c4d4;color:#060708;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;transition:all 0.3s;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.nav-cta:hover{background:#009baa;transform:translateY(-1px)}
+/* Hamburger */
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:transparent;margin-left:12px}
+.nav-hamburger span{display:block;width:20px;height:2px;background:#fff;border-radius:1px;transition:all 0.3s}
+/* Mobile drawer */
+@media(max-width:900px){
+  nav{padding:0 20px}
+  .nav-links{display:none;position:fixed;top:64px;left:0;right:0;flex-direction:column;background:rgba(6,7,8,0.99);backdrop-filter:blur(28px);border-bottom:1px solid rgba(255,255,255,0.08);padding:8px 0 20px;z-index:299}
+  .nav-links.open{display:flex}
+  .nav-links a{height:50px;padding:0 24px;border-bottom:1px solid rgba(255,255,255,0.04);gap:10px}
+  .nav-links a.active::after{display:none}
+  .nav-links a.active{border-left:2px solid #00c4d4;padding-left:22px}
+  .nav-hamburger{display:flex}
+}
+@media(max-width:480px){
+  .nav-cta{display:none}
+}
+
+
+/* ── MOBILE STICKY BOTTOM BAR ── */
+.mob-buy-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(6,7,8,0.98);backdrop-filter:blur(20px);border-top:1px solid rgba(0,196,212,0.25);padding:10px 16px;gap:10px;align-items:center;justify-content:space-between}
+.mob-buy-bar .mbb-label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(232,224,208,0.5)}
+.mob-buy-bar .mbb-price{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;color:#fff}
+.mob-buy-bar .mbb-price em{color:#00c4d4;font-style:normal}
+.mob-buy-bar-btns{display:flex;gap:8px;flex-shrink:0}
+.mbb-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;transition:all 0.2s}
+.mbb-btn-teal{background:#00c4d4;color:#060708}
+.mbb-btn-teal:hover{background:#009baa}
+.mbb-btn-ghost{background:transparent;color:rgba(232,224,208,0.7);border:1px solid rgba(232,224,208,0.2)}
+.mbb-btn-ghost:hover{color:#fff;border-color:rgba(232,224,208,0.5)}
+/* Show only on mobile */
+@media(max-width:768px){
+  .mob-buy-bar{display:flex}
+  body{padding-bottom:64px}
+}
+
+
+/* ═══ MUSIC MOBILE PATCH ═══ */
+@media(max-width:600px){
+  .page-hero{padding:0 20px 36px;height:240px}
+  .page-title{font-size:clamp(2.4rem,10vw,3.5rem)!important}
+
+  /* Player bar — compact single row */
+  #player-bar{
+    padding:0 12px;
+    gap:8px;
+    height:64px;
+    flex-wrap:nowrap;
+  }
+  #pb-thumb{width:40px;height:40px}
+  #pb-info{flex:1;min-width:0}
+  #pb-track-name{font-size:0.8rem}
+  .pb-controls{gap:8px}
+  .pb-btn{font-size:1rem;padding:4px}
+  #pb-play-btn{width:36px;height:36px;font-size:0.95rem}
+
+  /* Hide progress bar on very small screens — keep controls visible */
+  .pb-progress-wrap{display:none}
+  .pb-vol{display:none}
+
+  /* Track list */
+  .tracks-section{padding:32px 16px 100px}
+  .track-row{padding:14px 12px}
+  .track-name{font-size:0.95rem!important}
+  .track-sub{font-size:0.7rem!important}
+  .track-dur{font-size:0.7rem;min-width:28px}
+  .waveform{display:none}
+
+  footer{padding:28px 20px;flex-direction:column;text-align:center}
+}
+
+
+/* Force reveal visible on mobile (no scroll observer needed) */
+@media(max-width:600px){
+  .reveal{opacity:1!important;transform:none!important}
+  .track-row{opacity:1!important;transform:none!important;display:flex!important;visibility:visible!important}
+}
+
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <a href="./index.html" class="nav-logo">
+    <span class="nav-wordmark">Armedia</span>
+    <span class="nav-dot"></span>
+  </a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="./gallery.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>Gallery</a></li>
+    <li><a href="./film.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>Film</a></li>
+    <li><a href="./music.html" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music</a></li>
+    <li><a href="./gallery.html#digitalart"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Digital Art</a></li>
+    <li><a href="./awards.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Awards</a></li>
+    <li><a href="./index.html#contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Contact</a></li>
+  </ul>
+  <a href="./gallery.html" class="nav-cta">Buy a Print</a>
+  <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu" onclick="this.classList.toggle('open');document.getElementById('nav-links').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="hero-bg-vinyl">
+    <!-- SVG vinyl record decorative -->
+    <svg class="vinyl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="98" fill="#1a1008"/>
+      <circle cx="100" cy="100" r="90" stroke="rgba(245,237,224,0.08)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="82" stroke="rgba(245,237,224,0.06)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="74" stroke="rgba(245,237,224,0.07)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="66" stroke="rgba(245,237,224,0.05)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="58" stroke="rgba(245,237,224,0.06)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="50" stroke="rgba(245,237,224,0.04)" stroke-width="0.5" fill="none"/>
+      <circle cx="100" cy="100" r="30" fill="#2a1a08"/>
+      <circle cx="100" cy="100" r="22" fill="#1a1008"/>
+      <circle cx="100" cy="100" r="8"  fill="#d2903a" opacity="0.7"/>
+      <circle cx="100" cy="100" r="4"  fill="#0d0b08"/>
+    </svg>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="eyebrow">Original Music</div>
+    <h1 class="page-title">Songs from<br>the <em>shack.</em></h1>
+    <p class="page-sub">Six original tracks. Written and produced in NSW.</p>
+  </div>
+</div>
+
+<!-- STICKY PLAYER BAR -->
+<div id="player-bar">
+  <div id="pb-thumb">
+    <div class="vinyl-mini">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="25" fill="#1a1008"/>
+        <circle cx="26" cy="26" r="22" stroke="rgba(245,237,224,0.1)" stroke-width="0.5" fill="none"/>
+        <circle cx="26" cy="26" r="18" stroke="rgba(245,237,224,0.08)" stroke-width="0.5" fill="none"/>
+        <circle cx="26" cy="26" r="14" stroke="rgba(245,237,224,0.06)" stroke-width="0.5" fill="none"/>
+        <circle cx="26" cy="26" r="8"  fill="#2a1808"/>
+        <circle cx="26" cy="26" r="4"  fill="#d2903a" opacity="0.8"/>
+        <circle cx="26" cy="26" r="2"  fill="#0d0b08"/>
+      </svg>
+    </div>
+  </div>
+  <div id="pb-info">
+    <div id="pb-track-name">Select a track</div>
+    <div id="pb-track-num">Armedia Productions</div>
+  </div>
+  <div class="pb-controls">
+    <button class="pb-btn" id="pb-prev-btn" onclick="prevTrack()" title="Previous">⏮</button>
+    <button id="pb-play-btn" onclick="togglePlay()">▶</button>
+    <button class="pb-btn" id="pb-next-btn" onclick="nextTrack()" title="Next">⏭</button>
+  </div>
+  <div class="pb-progress-wrap">
+    <span id="pb-current">0:00</span>
+    <div id="pb-progress-bar" onclick="seekTo(event)">
+      <div id="pb-fill"></div>
+    </div>
+    <span id="pb-duration">0:00</span>
+  </div>
+  <div class="pb-vol">
+    <span class="pb-vol-icon">🔉</span>
+    <input type="range" id="pb-vol" min="0" max="1" step="0.01" value="0.8" oninput="setVol(this.value)">
+  </div>
+</div>
+
+<!-- NOW PLAYING PANEL -->
+<div id="now-playing-panel">
+  <div class="np-inner">
+    <div class="np-disk"></div>
+    <div class="np-text">
+      <div class="np-label">Now Playing</div>
+      <div class="np-title" id="np-title">—</div>
+      <div class="np-info" id="np-info">Armedia Productions</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACK LIST -->
+<div class="tracks-section">
+  <div class="section-label reveal">Original Works</div>
+  <h2 class="section-title reveal reveal-delay-1">Six songs.</h2>
+  <div class="divider reveal reveal-delay-1"></div>
+  <p class="tracks-intro reveal reveal-delay-2">
+    Written on the coast. Click to play.
+  </p>
+
+  <div class="track-list" id="track-list"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Armedia Productions</div>
+  <div class="footer-copy">© 2026 Armedia Productions · NSW, Australia · armediaproductions@bigpond.com</div>
+</footer>
+
+<!-- HIDDEN AUDIO ELEMENT -->
+<audio id="audio-el" preload="none"></audio>
+
+<script>
+// ── TRACK DATA ─────────────────────────────────────────────────────
+const TRACKS = [
+  {
+    id: 0,
+    file: './music/Sunday_Suits_and_Lies.mp4',
+    name: 'Sunday Suits and Lies',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'The performance of respectability. What people wear when they don\'t want to be seen.',
+  },
+  {
+    id: 1,
+    file: './music/Blood_Knows_Blood.mp4',
+    name: 'Blood Knows Blood',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'A raw, visceral track about loyalty and lineage. Gritty undertones, sparse arrangement.',
+  },
+  {
+    id: 2,
+    file: './music/Boardies_and_Blueprints.mp4',
+    name: 'Boardies and Blueprints',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'The tension between the coastal life and the pressure to build something. Surf rhythms meet structural angst.',
+  },
+  {
+    id: 3,
+    file: './music/Concrete_and_Spite.mp4',
+    name: 'Concrete and Spite',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'Hard edges, urban friction. A city track from a man who\'d rather be in the water.',
+  },
+  {
+    id: 4,
+    file: './music/Dates_and_Receipts.mp4',
+    name: 'Dates and Receipts',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'The paper trail of a relationship. Forensic detail, quiet devastation.',
+  },
+  {
+    id: 5,
+    file: './music/Paper_Grave.mp4',
+    name: 'Paper Grave',
+    sub:  'Original composition · Armedia Productions',
+    desc: 'Obituaries written in legalese. About the things buried in documents rather than earth.',
+  }
+];
+
+// ── WAVEFORM HEIGHTS ── (deterministic per track, visual only)
+function waveHeights(trackId, bars=28) {
+  const seed = [73,41,89,56,92,30,68,45,82,37,95,60,28,75,50,85,43,70,33,87,52,65,38,80,47,93,22,78];
+  return Array.from({length:bars},(_,i) => {
+    const s = seed[(trackId*7+i*3)%seed.length];
+    return Math.max(15, (s + (i%3)*12) % 85 + 15);
+  });
+}
+
+// ── STATE ──────────────────────────────────────────────────────────
+const audio = document.getElementById('audio-el');
+let currentTrack = -1;
+let isPlaying = false;
+const durations = {};
+
+// Preload duration by metadata
+TRACKS.forEach(t => {
+  const a = new Audio();
+  a.preload = 'metadata';
+  a.src = t.file;
+  a.onloadedmetadata = () => { durations[t.id] = a.duration; updateDuration(t.id); };
+});
+
+// ── BUILD TRACK LIST ───────────────────────────────────────────────
+function buildTrackList() {
+  const list = document.getElementById('track-list');
+  list.innerHTML = TRACKS.map((t,i) => `
+    <div class="track-row reveal" id="track-row-${t.id}" data-id="${t.id}" onclick="playTrack(${t.id})">
+      <div class="track-num">
+        <span class="num-static">${String(i+1).padStart(2,'0')}</span>
+        <span class="num-playing">
+          <span></span><span></span><span></span>
+        </span>
+      </div>
+      <div class="track-info">
+        <div class="track-name">${t.name}</div>
+        <div class="track-sub">${t.sub}</div>
+        <div class="waveform" id="wave-${t.id}">
+          ${waveHeights(t.id).map(h=>`<div class="waveform-bar" style="height:${h}%"></div>`).join('')}
+        </div>
+      </div>
+      <div class="track-dur" id="dur-${t.id}">–:––</div>
+      <div class="track-play-icon" id="play-icon-${t.id}">▶</div>
+    </div>
+  `).join('');
+
+  // Observe reveals
+  document.querySelectorAll('.track-row.reveal').forEach((el,i) => {
+    setTimeout(() => ro.observe(el), i * 60);
+  });
+}
+
+function updateDuration(id) {
+  const el = document.getElementById('dur-'+id);
+  if(el && durations[id]) el.textContent = fmt(durations[id]);
+}
+
+// ── PLAY ───────────────────────────────────────────────────────────
+window.playTrack = function(id) {
+  const t = TRACKS[id];
+  if(currentTrack === id) { togglePlay(); return; }
+
+  // Deactivate old
+  if(currentTrack >= 0) {
+    document.getElementById('track-row-'+currentTrack)?.classList.remove('active');
+    document.getElementById('play-icon-'+currentTrack).textContent = '▶';
+  }
+
+  currentTrack = id;
+  audio.src = t.file;
+  audio.volume = parseFloat(document.getElementById('pb-vol').value);
+  audio.play().then(() => {
+    isPlaying = true;
+    updatePlayState(true);
+  }).catch(e => console.warn(e));
+
+  // Activate row
+  document.getElementById('track-row-'+id).classList.add('active');
+  document.getElementById('play-icon-'+id).textContent = '⏸';
+
+  // Update player bar
+  document.getElementById('pb-track-name').textContent = t.name;
+  document.getElementById('pb-track-num').textContent = `Track ${id+1} of ${TRACKS.length} · Armedia Productions`;
+  document.getElementById('player-bar').classList.remove('hidden');
+
+  // Now playing panel
+  document.getElementById('np-title').textContent = t.name;
+  document.getElementById('np-info').textContent = `Track ${id+1} · ${t.sub}`;
+  document.getElementById('now-playing-panel').classList.add('open');
+};
+
+window.togglePlay = function() {
+  if(currentTrack < 0) { playTrack(0); return; }
+  if(isPlaying) {
+    audio.pause(); isPlaying = false; updatePlayState(false);
+  } else {
+    audio.play(); isPlaying = true; updatePlayState(true);
+  }
+};
+
+window.prevTrack = function() {
+  if(currentTrack <= 0) playTrack(TRACKS.length-1);
+  else playTrack(currentTrack-1);
+};
+window.nextTrack = function() {
+  if(currentTrack >= TRACKS.length-1) playTrack(0);
+  else playTrack(currentTrack+1);
+};
+
+function updatePlayState(playing) {
+  document.getElementById('pb-play-btn').textContent = playing ? '⏸' : '▶';
+  document.getElementById('player-bar').classList.toggle('pb-paused', !playing);
+  document.querySelector('body').classList.toggle('pb-paused', !playing);
+  if(currentTrack >= 0) {
+    document.getElementById('play-icon-'+currentTrack).textContent = playing ? '⏸' : '▶';
+  }
+}
+
+// ── AUDIO EVENTS ──────────────────────────────────────────────────
+audio.addEventListener('timeupdate', () => {
+  const pct = audio.duration ? (audio.currentTime / audio.duration)*100 : 0;
+  document.getElementById('pb-fill').style.width = pct+'%';
+  document.getElementById('pb-current').textContent = fmt(audio.currentTime);
+  if(audio.duration) document.getElementById('pb-duration').textContent = fmt(audio.duration);
+});
+audio.addEventListener('ended', () => {
+  nextTrack();
+});
+audio.addEventListener('loadedmetadata', () => {
+  document.getElementById('pb-duration').textContent = fmt(audio.duration);
+  durations[currentTrack] = audio.duration;
+  updateDuration(currentTrack);
+});
+
+// ── SEEK ──────────────────────────────────────────────────────────
+window.seekTo = function(e) {
+  if(!audio.duration) return;
+  const bar = document.getElementById('pb-progress-bar');
+  const rect = bar.getBoundingClientRect();
+  const pct = Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  audio.currentTime = pct * audio.duration;
+};
+
+// ── VOLUME ────────────────────────────────────────────────────────
+window.setVol = function(v) { audio.volume = parseFloat(v); };
+
+// ── FORMAT TIME ───────────────────────────────────────────────────
+function fmt(s) {
+  if(!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.code === 'Space')      { e.preventDefault(); togglePlay(); }
+  if(e.code === 'ArrowRight') { if(audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime+10); }
+  if(e.code === 'ArrowLeft')  { audio.currentTime = Math.max(0, audio.currentTime-10); }
+  if(e.code === 'KeyN')       nextTrack();
+  if(e.code === 'KeyP')       prevTrack();
+});
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────
+const ro = new IntersectionObserver(e => e.forEach(x => {
+  if(x.isIntersecting){ x.target.classList.add('visible'); ro.unobserve(x.target); }
+}), { threshold: 0.08 });
+document.querySelectorAll('.reveal:not(.track-row)').forEach(el => ro.observe(el));
+
+// ── INIT ──────────────────────────────────────────────────────────
+buildTrackList();
+// Observe track rows AFTER they're built
+document.querySelectorAll('.track-row.reveal').forEach((el,i) => {
+  el.style.transitionDelay = (i * 0.04) + 's';
+  ro.observe(el);
+});
+// On mobile: force all reveals visible immediately (no scroll needed)
+if(window.innerWidth <= 600){
+  document.querySelectorAll('.reveal').forEach(el => {
+    el.classList.add('visible');
+    el.style.opacity='1';
+    el.style.transform='none';
+  });
+}
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
