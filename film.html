@@ -16,7 +16,8 @@
   --tr:0.38s cubic-bezier(0.16,1,0.3,1);
 }
 html{scroll-behavior:smooth}
-body{background:var(--dusk);color:var(--sand);font-family:'Satoshi',system-ui,sans-serif;overflow-x:hidden}
+html{overflow-x:hidden}
+body{background:var(--dusk);color:var(--sand);font-family:'Satoshi',system-ui,sans-serif;overflow-x:hidden;max-width:100vw}
 a{color:inherit;text-decoration:none}
 
 /* NAV */
@@ -83,7 +84,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:cen
   pointer-events:none;
   z-index:0;
 }
-.yt-container{position:relative;margin-bottom:24px}
+.yt-container{position:relative;margin-bottom:24px;overflow:hidden}
 
 /* Video stats row */
 .reel-stats{
