@@ -381,6 +381,13 @@ const AIR_PRICES = [
   {size:'Museum (118 × 84 cm)', price:'$880 AUD', amount:'880.00'},
 ];
 
+/* ─── FIRST CORNER, OLD BAR — Studio-confirmed pricing 2026-11-28 ───
+   A3 + A2 only (source file is 2576 × 1582 px — fine art paper). */
+const CORNER_PRICES = [
+  {size:'A3 (42 × 30 cm) Fine Art Paper', price:'$149 AUD', amount:'149.00'},
+  {size:'A2 (59 × 42 cm) Fine Art Paper', price:'$249 AUD', amount:'249.00'},
+];
+
 /* Which tabs are allowed to SELL. Air & Ocean are view-only portfolio. */
 const SELLABLE_TABS = ['land'];
 
@@ -402,6 +409,19 @@ function paypalUrl(photoTitle, sizeObj){
 
 /* ─── PHOTO DATA ─── */
 const photos = [
+
+  /* ══ PUBLISHED 2026-11-28 — Studio pipeline 03_Review → publish ══
+     Master: Canon EOS 7D Mark II, EF70-200mm @ 131mm, 1/8000s f/8 ISO 500,
+     captured 2023-07-28 07:48, First Corner, Old Bar NSW. 3938×2418 master. */
+  {
+    id:'corner1',
+    src:'./assets/photos/first_corner_old_bar.jpg',
+    title:'Morning Swell at First Corner, Old Bar',
+    cat:'land',
+    catLabel:'Coastal Seascapes · Old Bar NSW',
+    desc:'First light at First Corner: a single wave lifts, curls and throws its spray skyward as it peels along the Old Bar point. Beyond it, the swell continues in long, even lines toward the shore. A quiet study in movement at one of the Manning Coast\'s best-known breaks.',
+    prices: CORNER_PRICES
+  },
 
   /* ══ AIR ══ */
   {
@@ -583,6 +603,7 @@ function switchTab(tab, btn){
 function buildMasonry(){
   const groups = {air:[], ocean:[], land:[]};
   photos.forEach(p=>{
+    if(p.pending) return;   // pending-publish entries stay hidden
     if(groups[p.cat]) groups[p.cat].push(p);
   });
 
@@ -628,7 +649,7 @@ function buildMasonry(){
 /* ─── LIGHTBOX ─── */
 function openLB(id){
   const p = photos.find(x=>x.id===id);
-  if(!p) return;
+  if(!p || p.pending) return;
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lb-img');
   img.src = p.src;
