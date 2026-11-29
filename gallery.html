@@ -219,11 +219,12 @@ footer{background:#040506;border-top:1px solid var(--glass-border);padding:32px 
   <ul class="nav-links" id="nav-links">
     <li><a href="./gallery.html" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>Gallery</a></li>
     <li><a href="./film.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>Film</a></li>
-    <li><a href="./music.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music</a></li>
+    <li><a href="./shop.html">Shop Prints</a></li>
+    <li><a href="./about.html">About</a></li>
     <li><a href="./awards.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Awards</a></li>
     <li><a href="./index.html#contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Contact</a></li>
   </ul>
-  <a href="./gallery.html#land" class="nav-cta">Buy a Print</a>
+  <a href="./shop.html" class="nav-cta">Buy a Print</a>
   <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu" onclick="this.classList.toggle('open');document.getElementById('nav-links').classList.toggle('open')">
     <span></span><span></span><span></span>
   </button>
@@ -336,7 +337,7 @@ footer{background:#040506;border-top:1px solid var(--glass-border);padding:32px 
 <div class="mob-buy-bar">
   <div>
     <div class="mbb-label">Landscape Prints</div>
-    <div class="mbb-price">From <em>$160 AUD</em></div>
+    <div class="mbb-price">From <em>$149 AUD</em></div>
   </div>
   <div class="mob-buy-bar-btns">
     <a href="#" class="mbb-btn mbb-btn-teal" onclick="const b=document.querySelector('.tab-btn:last-of-type');if(b)switchTab('land',b);return false;">Shop Landscape</a>
@@ -349,7 +350,8 @@ footer{background:#040506;border-top:1px solid var(--glass-border);padding:32px 
   <div class="footer-links">
     <a href="./gallery.html">Gallery</a>
     <a href="./film.html">Film</a>
-    <a href="./music.html">Music</a>
+    <a href="./shop.html">Shop Prints</a>
+    <a href="./about.html">About</a>
     <a href="./awards.html">Awards</a>
     <a href="mailto:armediaproductions@bigpond.com">Contact</a>
   </div>
@@ -389,7 +391,8 @@ const CORNER_PRICES = [
 ];
 
 /* Which tabs are allowed to SELL. Air & Ocean are view-only portfolio. */
-const SELLABLE_TABS = ['land'];
+const SELLABLE_TABS = [];  /* sale status now comes from prints.json */
+let LIVE = {};
 
 /* Build a PayPal Buy-Now checkout URL for one print size. */
 function paypalUrl(photoTitle, sizeObj){
@@ -617,10 +620,11 @@ function buildMasonry(){
     const grid = document.getElementById('masonry-'+cat);
     if(!grid) return;
     grid.innerHTML = '';
-    const sellable = SELLABLE_TABS.includes(cat);
+    
     groups[cat].forEach(p=>{
       const div = document.createElement('div');
       div.className = 'masonry-item';
+      const sellable = !!LIVE[p.id];
       const priceHtml = sellable ? `<div class="ho-price">From ${p.prices[0].price}</div>` : '';
       const ctaHtml = sellable
         ? `<button class="ho-cta" onclick="event.stopPropagation();openLB('${p.id}')">
@@ -658,7 +662,7 @@ function openLB(id){
   document.getElementById('lb-cat').textContent = p.cat.toUpperCase() + ' · ARMEDIA PRODUCTIONS';
   document.getElementById('lb-desc').textContent = p.desc;
 
-  const sellable = SELLABLE_TABS.includes(p.cat);
+  const sellable = !!LIVE[p.id];
   const priceHeading = document.getElementById('lb-price-heading');
   const priceDiv = document.getElementById('lb-prices');
   const ctaBlock = document.getElementById('lb-cta-block');
@@ -683,7 +687,7 @@ function openLB(id){
     if(priceHeading) priceHeading.style.display = 'none';
     if(divider) divider.style.display = 'none';
     priceDiv.innerHTML = '';
-    ctaBlock.innerHTML = `<div class="lb-portfolio-note">Portfolio piece · view only</div>`;
+    ctaBlock.innerHTML = `<div class="lb-portfolio-note">Portfolio piece · not currently offered as a print</div>`;
   }
 
   lb.classList.add('open');
@@ -699,7 +703,15 @@ function closeLB(e){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLB({target:document.getElementById('lightbox')}); });
 
 /* ─── INIT ─── */
-buildMasonry();
+fetch('./prints.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  (d.prints||[]).filter(x=>x.status==='live').forEach(x=>{
+    const pr=x.sizes.map(z=>({size:z.size,amount:z.amount,price:'$'+parseFloat(z.amount).toFixed(0)+' AUD'}));
+    LIVE[x.id]=1;
+    let p=photos.find(q=>q.id===x.id);
+    if(p){p.prices=pr;p.pending=false;p.title=x.title;p.desc=x.desc;}
+    else photos.unshift({id:x.id,src:x.src,title:x.title,cat:'land',catLabel:x.location,desc:x.desc,prices:pr});
+  });
+}).catch(()=>{}).finally(buildMasonry);
 
 // Check URL hash for tab
 const hash = window.location.hash.replace('#','');

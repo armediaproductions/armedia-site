@@ -1,0 +1,19 @@
+{
+  "_readme": "Live print catalogue. The Armedia daily pipeline adds an entry here only when an image passes all publishing gates. Only entries with status 'live' show a price and Buy button. Remove an entry or set status to 'withdrawn' to take it off sale.",
+  "updated": "2026-11-29",
+  "prints": [
+    {
+      "id": "corner1",
+      "status": "live",
+      "src": "./assets/photos/first_corner_old_bar.jpg",
+      "title": "Morning Swell at First Corner, Old Bar",
+      "location": "First Corner, Old Bar NSW",
+      "captured": "2023-07-28",
+      "desc": "First light at First Corner, Old Bar. A single wave lifts, curls and throws its spray skyward, while the swell behind it continues in long, even lines toward the shore. A quiet study in movement on the Manning Coast.",
+      "sizes": [
+        {"size": "A3 (42 × 30 cm) Fine Art Paper", "amount": "149.00"},
+        {"size": "A2 (59 × 42 cm) Fine Art Paper", "amount": "249.00"}
+      ]
+    }
+  ]
+}
