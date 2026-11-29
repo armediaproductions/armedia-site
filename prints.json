@@ -11,8 +11,53 @@
       "captured": "2023-07-28",
       "desc": "First light at First Corner, Old Bar. A single wave lifts, curls and throws its spray skyward, while the swell behind it continues in long, even lines toward the shore. A quiet study in movement on the Manning Coast.",
       "sizes": [
-        {"size": "A3 (42 × 30 cm) Fine Art Paper", "amount": "149.00"},
-        {"size": "A2 (59 × 42 cm) Fine Art Paper", "amount": "249.00"}
+        {
+          "size": "A3 (42 × 30 cm) Fine Art Paper",
+          "amount": "149.00"
+        },
+        {
+          "size": "A2 (59 × 42 cm) Fine Art Paper",
+          "amount": "249.00"
+        }
+      ]
+    },
+    {
+      "id": "firstlight1",
+      "status": "live",
+      "src": "./assets/photos/first_light_old_bar.jpg",
+      "title": "First Light Through the Boulders, Old Bar",
+      "location": "Old Bar NSW",
+      "captured": "2020-11-15",
+      "desc": "At first light the sun breaks the horizon between two weathered headlands, scattering a precise sunstar across a sea softened to mist by a ten-second exposure. A lone surfer stands on the rocks, board under arm, taking in the conditions before paddling out. In the foreground, rounded boulders hold the last of the night's shadow, their wet surfaces catching gold where the light reaches them.",
+      "sizes": [
+        {
+          "size": "A4 (8 × 12 in) Fine Art Paper",
+          "amount": "89.00"
+        },
+        {
+          "size": "A3 (12 × 18 in) Fine Art Paper",
+          "amount": "149.00"
+        },
+        {
+          "size": "A2 (16 × 24 in) Fine Art Paper",
+          "amount": "249.00"
+        },
+        {
+          "size": "A1 (24 × 36 in) Fine Art Paper",
+          "amount": "389.00"
+        },
+        {
+          "size": "A3 (12 × 18 in) Canvas",
+          "amount": "229.00"
+        },
+        {
+          "size": "A2 (16 × 24 in) Canvas",
+          "amount": "349.00"
+        },
+        {
+          "size": "A1 (24 × 36 in) Canvas",
+          "amount": "549.00"
+        }
       ]
     }
   ]
